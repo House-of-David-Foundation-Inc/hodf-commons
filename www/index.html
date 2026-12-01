@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hodf-commons — House of David Foundation Inc.</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --surface: #fffdf9;
+      --ink: #1e2421;
+      --muted: #55605a;
+      --accent: #2c5e4f;
+      --accent-soft: #e6efe9;
+      --border: #dfd8ca;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.65;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2.25rem;
+    }
+
+    .eyebrow {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: 2rem;
+      line-height: 1.2;
+    }
+
+    .lead {
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin: 0 0 1.75rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin: 1.75rem 0 0.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    ul {
+      margin: 0.5rem 0 0;
+      padding-left: 1.25rem;
+    }
+
+    li {
+      margin-bottom: 0.55rem;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .pill {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.85rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">House of David Foundation Inc. &middot; hodf.space</div>
+    <h1>hodf-commons</h1>
+    <p class="lead">
+      An open commons for stories, song and testimony, permanent creator attribution, and
+      open-weight audio synthesis built to honor creators as works move upward.
+    </p>
+
+    <div class="pill-row">
+      <span class="pill">Creator Rights Retained</span>
+      <span class="pill">Upward Stewardship</span>
+      <span class="pill">Open Schemas &amp; Audio</span>
+    </div>
+
+    <h2>Vision &amp; Stewardship</h2>
+    <p>
+      Rooted in the biblical theme of song, ordered craft, and restorative gathering around the
+      house of David, <strong>hodf-commons</strong> is designed as a welcoming place where
+      builders can work independently, plug works into a shared structure when ready, and keep
+      every creator&rsquo;s voice and rights intact.
+    </p>
+    <ul>
+      <li><strong>Creators keep their rights:</strong> Contributors retain ownership and credit for their original stories, music, and recordings.</li>
+      <li><strong>Upward provenance:</strong> Metadata and attribution stay linked as works move from draft into structured schemas, synthesis pipelines, and public mirrors.</li>
+      <li><strong>Durable commons:</strong> Open formats and distributed storage keep creative works accessible without commercial gatekeeping.</li>
+    </ul>
+
+    <h2>Repository Structure</h2>
+    <ul>
+      <li><code>schemas/</code> &mdash; Metadata standards (<code>story.schema.json</code>, <code>music.schema.json</code>, <code>audio.schema.json</code>) for attribution and licensing.</li>
+      <li><code>stories/</code> &mdash; Written works, transcripts, and story records in the commons.</li>
+      <li><code>pipeline/</code> &mdash; Open-weight text-to-audio synthesis, audio mastering, and archival mirror workflows.</li>
+    </ul>
+
+    <footer>
+      Stewarded by <strong>House of David Foundation Inc.</strong> &bull; <code>hodf.space</code>
+    </footer>
+  </main>
+</body>
+</html>
