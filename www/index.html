@@ -1,145 +1,273 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>hodf-commons — House of David Foundation Inc.</title>
+  <title>House of David Foundation Inc. — Commons &amp; Open Audio Archive</title>
   <style>
     :root {
-      --bg: #f6f3ec;
-      --surface: #fffdf9;
-      --ink: #1e2421;
-      --muted: #55605a;
-      --accent: #2c5e4f;
-      --accent-soft: #e6efe9;
-      --border: #dfd8ca;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --navy: #142c4c;
+      --navy-deep: #0d1e35;
+      --gold: #c4933f;
+      --gold-soft: #ead4a6;
+      --ink: #1b2430;
+      --muted: #5a6675;
+      --border: #dce3ec;
+      --ok-bg: #e6f4ec;
+      --ok-text: #185c37;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      margin: 0;
-      padding: 2rem 1.25rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
       background: var(--bg);
       color: var(--ink);
-      font-family: Georgia, "Times New Roman", serif;
       line-height: 1.65;
     }
 
-    main {
-      max-width: 780px;
+    .banner {
+      background: linear-gradient(160deg, var(--navy-deep) 0%, var(--navy) 70%, #1d3e69 100%);
+      color: #f8fafc;
+      padding: 2.5rem 1.5rem 2.75rem;
+      border-bottom: 4px solid var(--gold);
+      text-align: center;
+    }
+
+    .banner-inner {
+      max-width: 900px;
       margin: 0 auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 2.25rem;
+    }
+
+    .logo-frame {
+      max-width: 300px;
+      margin: 0 auto 1.35rem;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(234, 212, 166, 0.45);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      background: var(--navy-deep);
+    }
+
+    .logo-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
     }
 
     .eyebrow {
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 0.8rem;
-      letter-spacing: 0.08em;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
       text-transform: uppercase;
-      color: var(--accent);
-      font-weight: 600;
-      margin-bottom: 0.5rem;
+      letter-spacing: 0.15em;
+      font-size: 0.78rem;
+      color: var(--gold-soft);
+      margin-bottom: 0.45rem;
     }
 
     h1 {
-      margin: 0 0 0.75rem;
-      font-size: 2rem;
-      line-height: 1.2;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.75rem, 3.6vw, 2.45rem);
+      font-weight: 600;
+      margin-bottom: 0.6rem;
     }
 
-    .lead {
-      font-size: 1.1rem;
-      color: var(--muted);
-      margin: 0 0 1.75rem;
+    .subtitle {
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      max-width: 660px;
+      margin: 0 auto;
+      font-size: 1.02rem;
+      color: #dbe4ef;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 2.25rem auto 3.5rem;
+      padding: 0 1.25rem;
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.65rem 1.75rem;
+      box-shadow: 0 4px 18px rgba(20, 44, 76, 0.05);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
     }
 
     h2 {
-      font-size: 1.25rem;
-      margin: 1.75rem 0 0.5rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.3rem;
+      color: var(--navy);
     }
 
-    ul {
-      margin: 0.5rem 0 0;
-      padding-left: 1.25rem;
-    }
-
-    li {
-      margin-bottom: 0.55rem;
-    }
-
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      margin-top: 1rem;
-    }
-
-    .pill {
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 0.85rem;
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 0.35rem 0.75rem;
+    .badge {
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.25rem 0.7rem;
       border-radius: 999px;
-      font-weight: 500;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid #bce2cd;
+    }
+
+    p {
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      margin-bottom: 0.9rem;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .tile {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 1rem 1.1rem;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+
+    .tile-title {
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 0.95rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .tile-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em;
+      background: #eef2f7;
+      padding: 0.12rem 0.38rem;
+      border-radius: 4px;
+      color: var(--navy-deep);
+    }
+
+    ul.milestones {
+      list-style: none;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    ul.milestones li {
+      padding-left: 1.5rem;
+      position: relative;
+      font-size: 0.95rem;
+    }
+
+    ul.milestones li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--ok-text);
+      font-weight: 700;
     }
 
     footer {
-      margin-top: 2rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 0.88rem;
+      text-align: center;
+      padding: 1.5rem 1rem 2.5rem;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      font-size: 0.85rem;
       color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <main>
-    <div class="eyebrow">House of David Foundation Inc. &middot; hodf.space</div>
-    <h1>hodf-commons</h1>
-    <p class="lead">
-      An open commons for stories, song and testimony, permanent creator attribution, and
-      open-weight audio synthesis built to honor creators as works move upward.
-    </p>
-
-    <div class="pill-row">
-      <span class="pill">Creator Rights Retained</span>
-      <span class="pill">Upward Stewardship</span>
-      <span class="pill">Open Schemas &amp; Audio</span>
+  <header class="banner">
+    <div class="banner-inner">
+      <div class="logo-frame">
+        <!-- Save your House of David Foundation logo as hodf-logo.png inside www/ (or update src to your R2 URL) -->
+        <img
+          src="./hodf-logo.png"
+          alt="House of David Foundation Logo"
+          onerror="this.closest('.logo-frame').style.display='none';"
+        />
+      </div>
+      <div class="eyebrow">hodf.space &bull; Open-Source Civic &amp; Cultural Commons</div>
+      <h1>House of David Foundation Inc.</h1>
+      <p class="subtitle">
+        Community stewardship, cultural preservation, standardized attribution schemas, and open-weight text-to-audio infrastructure.
+      </p>
     </div>
+  </header>
 
-    <h2>Vision &amp; Stewardship</h2>
-    <p>
-      Rooted in the biblical theme of song, ordered craft, and restorative gathering around the
-      house of David, <strong>hodf-commons</strong> is designed as a welcoming place where
-      builders can work independently, plug works into a shared structure when ready, and keep
-      every creator&rsquo;s voice and rights intact.
-    </p>
-    <ul>
-      <li><strong>Creators keep their rights:</strong> Contributors retain ownership and credit for their original stories, music, and recordings.</li>
-      <li><strong>Upward provenance:</strong> Metadata and attribution stay linked as works move from draft into structured schemas, synthesis pipelines, and public mirrors.</li>
-      <li><strong>Durable commons:</strong> Open formats and distributed storage keep creative works accessible without commercial gatekeeping.</li>
-    </ul>
+  <main>
+    <section class="card">
+      <div class="card-header">
+        <h2>Commons &amp; Audio Archive Infrastructure</h2>
+        <span class="badge">Cloud Pipeline Verified &bull; Dec 3, 2026</span>
+      </div>
+      <p>
+        <code>hodf-commons</code> serves as the public repository and automated publishing backbone for literature, music, and spoken-word archives hosted on <code>hodf.space</code> and <code>audio.hodf.space</code>.
+      </p>
+      <div class="grid-2">
+        <div class="tile">
+          <div class="tile-title">Schemas &amp; Attribution</div>
+          <div class="tile-desc">Standardized JSON schemas (<code>music.schema.json</code>, <code>audio.schema.json</code>) for public metadata and provenance.</div>
+        </div>
+        <div class="tile">
+          <div class="tile-title">Text-to-Audio Pipeline</div>
+          <div class="tile-desc">Open-weight synthesis, loudness mastering, and archival packaging orchestrated in <code>/pipeline</code>.</div>
+        </div>
+        <div class="tile">
+          <div class="tile-title">Zero-Local-Credential CI/CD</div>
+          <div class="tile-desc">GitHub Actions workflows securely wired to Cloudflare R2 buckets (<code>hodfstaging</code> &amp; <code>hodfassets</code>).</div>
+        </div>
+        <div class="tile">
+          <div class="tile-title">Public Web &amp; Commons</div>
+          <div class="tile-desc">Static publishing surface in <code>/www</code> paired with R2 asset delivery at <code>audio.hodf.space</code>.</div>
+        </div>
+      </div>
+    </section>
 
-    <h2>Repository Structure</h2>
-    <ul>
-      <li><code>schemas/</code> &mdash; Metadata standards (<code>story.schema.json</code>, <code>music.schema.json</code>, <code>audio.schema.json</code>) for attribution and licensing.</li>
-      <li><code>stories/</code> &mdash; Written works, transcripts, and story records in the commons.</li>
-      <li><code>pipeline/</code> &mdash; Open-weight text-to-audio synthesis, audio mastering, and archival mirror workflows.</li>
-    </ul>
-
-    <footer>
-      Stewarded by <strong>House of David Foundation Inc.</strong> &bull; <code>hodf.space</code>
-    </footer>
+    <section class="card">
+      <div class="card-header">
+        <h2>December 3, 2026 Engineering Milestone</h2>
+        <span class="badge">All Checks Passing</span>
+      </div>
+      <ul class="milestones">
+        <li>Configured isolated Cloudflare R2 repository secrets (<code>R2_S3_ENDPOINT</code>, staging, and assets keys) inside GitHub Actions with zero secrets stored on local machines.</li>
+        <li>Upgraded <code>.github/workflows/r2-pipeline.yml</code> to <code>actions/checkout@v5</code> on <code>main</code> and verified clean manual dispatch runs with zero warnings.</li>
+        <li>Reviewed and aligned the <code>/pipeline</code> blueprint (<code>tts/</code>, <code>audio/</code>, and <code>sync/</code>) ahead of wiring the first R2 staging script.</li>
+      </ul>
+    </section>
   </main>
+
+  <footer>
+    &copy; 2026 House of David Foundation Inc. &bull; Berkeley Springs, West Virginia &bull; Licensed under Apache 2.0
+  </footer>
 </body>
 </html>
