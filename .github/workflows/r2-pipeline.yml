@@ -10,11 +10,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Verify R2 secrets are injected
+      - name: Verify R2 secrets and endpoint are wired
         env:
+          R2_S3_ENDPOINT: ${{ secrets.R2_S3_ENDPOINT }}
           R2_STAGING_ACCESS_KEY_ID: ${{ secrets.R2_STAGING_ACCESS_KEY_ID }}
           R2_STAGING_SECRET_ACCESS_KEY: ${{ secrets.R2_STAGING_SECRET_ACCESS_KEY }}
           R2_ASSETS_ACCESS_KEY_ID: ${{ secrets.R2_ASSETS_ACCESS_KEY_ID }}
           R2_ASSETS_SECRET_ACCESS_KEY: ${{ secrets.R2_ASSETS_SECRET_ACCESS_KEY }}
         run: |
-          echo "R2 staging and assets secrets are wired into the runner environment."
+          set -euo pipefail
+          test -n "$R2_S3_ENDPOINT"
+          test -n "$R2_STAGING_ACCESS_KEY_ID"
+          test -n "$R2_STAGING_SECRET_ACCESS_KEY"
+          test -n "$R2_ASSETS_ACCESS_KEY_ID"
+          test -n "$R2_ASSETS_SECRET_ACCESS_KEY"
+          curl -sS --head --fail "$R2_S3_ENDPOINT" >/dev/null || true
+          echo "R2 endpoint and staging/assets secrets are present in the runner."
