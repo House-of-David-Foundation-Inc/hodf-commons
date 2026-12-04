@@ -17,7 +17,9 @@ def build_validator(schema_path: Path) -> Draft202012Validator:
     return Draft202012Validator(schema, format_checker=FormatChecker())
 
 
-def select_schema_key(json_path: Path, payload: object, available_schemas: dict[str, Draft202012Validator]) -> str:
+def select_schema_key(
+    json_path: Path, payload: object, available_schemas: dict[str, Draft202012Validator]
+) -> str:
     name = json_path.name.lower()
     if "music" in name and "music" in available_schemas:
         return "music"
@@ -25,12 +27,20 @@ def select_schema_key(json_path: Path, payload: object, available_schemas: dict[
         return "audio"
 
     if isinstance(payload, dict):
-        kind = str(payload.get("type") or payload.get("kind") or payload.get("category") or "").lower()
+        kind = str(
+            payload.get("type") or payload.get("kind") or payload.get("category") or ""
+        ).lower()
         if "music" in kind and "music" in available_schemas:
             return "music"
         if "audio" in kind and "audio" in available_schemas:
             return "audio"
-        if any(k in payload for k in ("bpm", "key", "tempo", "composer", "arrangement", "tracks")) and "music" in available_schemas:
+        if (
+            any(
+                k in payload
+                for k in ("bpm", "key", "tempo", "composer", "arrangement", "tracks")
+            )
+            and "music" in available_schemas
+        ):
             return "music"
 
     if "audio" in available_schemas:
@@ -62,8 +72,7 @@ def validate_metadata_tree(source_dir: Path, schemas_dir: Path) -> tuple[bool, l
         return True, []
 
     json_files = sorted(
-        p for p in source_dir.rglob("*")
-        if p.is_file() and p.suffix.lower() == ".json"
+        p for p in source_dir.rglob("*") if p.is_file() and p.suffix.lower() == ".json"
     )
 
     for json_path in json_files:
@@ -75,11 +84,15 @@ def validate_metadata_tree(source_dir: Path, schemas_dir: Path) -> tuple[bool, l
 
         schema_key = select_schema_key(json_path, payload, validators)
         validator = validators[schema_key]
-        validation_errors = sorted(validator.iter_errors(payload), key=lambda e: list(e.path))
+        validation_errors = sorted(
+            validator.iter_errors(payload), key=lambda e: list(e.path)
+        )
 
         for err in validation_errors:
             field_path = ".".join(str(part) for part in err.path) or "<root>"
-            errors.append(f"{json_path} [{schema_key}.schema.json @ {field_path}]: {err.message}")
+            errors.append(
+                f"{json_path} [{schema_key}.schema.json @ {field_path}]: {err.message}"
+            )
 
     return len(errors) == 0, errors
 
