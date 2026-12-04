@@ -32,7 +32,6 @@ def main() -> int:
     )
 
     try:
-        client.head_bucket(Bucket=bucket_name)
         resp = client.list_objects_v2(Bucket=bucket_name, MaxKeys=10)
         count = resp.get("KeyCount", 0)
         print(f"Connected to R2 bucket '{bucket_name}' (sample object count: {count}).")
