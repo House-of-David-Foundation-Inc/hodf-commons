@@ -1,117 +1,212 @@
-import json
-import sys
-from pathlib import Path
-from jsonschema import Draft202012Validator, FormatChecker, SchemaError
-
-
-def load_json_file(path: Path) -> object:
-    with path.open("r", encoding="utf-8") as handle:
-        return json.load(handle)
-
-
-def build_validator(schema_path: Path) -> Draft202012Validator:
-    schema = load_json_file(schema_path)
-    if not isinstance(schema, dict):
-        raise SchemaError(f"Schema at '{schema_path}' must be a JSON object.")
-    Draft202012Validator.check_schema(schema)
-    return Draft202012Validator(schema, format_checker=FormatChecker())
-
-
-def select_schema_key(
-    json_path: Path, payload: object, available_schemas: dict[str, Draft202012Validator]
-) -> str:
-    name = json_path.name.lower()
-    if "music" in name and "music" in available_schemas:
-        return "music"
-    if "audio" in name and "audio" in available_schemas:
-        return "audio"
-
-    if isinstance(payload, dict):
-        kind = str(
-            payload.get("type") or payload.get("kind") or payload.get("category") or ""
-        ).lower()
-        if "music" in kind and "music" in available_schemas:
-            return "music"
-        if "audio" in kind and "audio" in available_schemas:
-            return "audio"
-        if (
-            any(
-                k in payload
-                for k in ("bpm", "key", "tempo", "composer", "arrangement", "tracks")
-            )
-            and "music" in available_schemas
-        ):
-            return "music"
-
-    if "audio" in available_schemas:
-        return "audio"
-    return next(iter(available_schemas.keys()))
-
-
-def validate_metadata_tree(source_dir: Path, schemas_dir: Path) -> tuple[bool, list[str]]:
-    errors: list[str] = []
-    schema_files = {
-        "audio": schemas_dir / "audio.schema.json",
-        "music": schemas_dir / "music.schema.json",
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>House of David Foundation — hodf.space</title>
+  <meta
+    name="description"
+    content="Open-source story-capture schemas, public attribution registry, and text-to-audio commons by House of David Foundation Inc."
+  />
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --surface: #fffdf9;
+      --ink: #1e2421;
+      --muted: #58635d;
+      --accent: #2c4c3b;
+      --accent-soft: #e6ede8;
+      --border: #e3ddd2;
+      --maxw: 960px;
     }
 
-    validators: dict[str, Draft202012Validator] = {}
-    for label, s_path in schema_files.items():
-        if not s_path.exists():
-            errors.append(f"Missing required schema file: '{s_path}'")
-            continue
-        try:
-            validators[label] = build_validator(s_path)
-        except (json.JSONDecodeError, SchemaError, OSError) as exc:
-            errors.append(f"Invalid schema '{s_path}': {exc}")
+    * {
+      box-sizing: border-box;
+    }
 
-    if len(validators) != len(schema_files):
-        return False, errors
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
 
-    if not source_dir.exists():
-        return True, []
+    header.site-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 253, 249, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
 
-    json_files = sorted(
-        p for p in source_dir.rglob("*") if p.is_file() and p.suffix.lower() == ".json"
-    )
+    .nav-inner {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
 
-    for json_path in json_files:
-        try:
-            payload = load_json_file(json_path)
-        except (json.JSONDecodeError, OSError) as exc:
-            errors.append(f"{json_path}: JSON parse error -> {exc}")
-            continue
+    .brand {
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
 
-        schema_key = select_schema_key(json_path, payload, validators)
-        validator = validators[schema_key]
-        validation_errors = sorted(
-            validator.iter_errors(payload), key=lambda e: list(e.path)
-        )
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.95rem;
+    }
 
-        for err in validation_errors:
-            field_path = ".".join(str(part) for part in err.path) or "<root>"
-            errors.append(
-                f"{json_path} [{schema_key}.schema.json @ {field_path}]: {err.message}"
-            )
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
 
-    return len(errors) == 0, errors
+    .nav-links a:hover {
+      color: var(--accent);
+    }
 
+    main {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 3.5rem 1.5rem 4.5rem;
+    }
 
-def main() -> int:
-    repo_root = Path(__file__).resolve().parents[2]
-    source_dir = repo_root / "stories"
-    schemas_dir = repo_root / "schemas"
+    .hero {
+      padding: 2rem 0 3rem;
+      border-bottom: 1px solid var(--border);
+    }
 
-    ok, errors = validate_metadata_tree(source_dir, schemas_dir)
-    if not ok:
-        print("Schema validation failed. Blocking R2 sync:", file=sys.stderr)
-        for line in errors:
-            print(f"  - {line}", file=sys.stderr)
-        return 1
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
 
-    print("JSON schema validation passed for all metadata files under 'stories/'.")
-    return 0
+    h1 {
+      margin: 0 0 1rem;
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+    }
 
+    .lead {
+      margin: 0;
+      max-width: 62ch;
+      font-size: 1.12rem;
+      color: var(--muted);
+    }
 
-if __name__ == "__main__":
-    raise SystemExit(main())
+    .grid {
+      margin-top: 2.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 10px rgba(30, 36, 33, 0.03);
+    }
+
+    .card h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    footer {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="/">hodf.space</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#commons">Commons</a>
+        <a href="#schemas">Schemas</a>
+        <a href="#audio">Audio</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="eyebrow">House of David Foundation Inc.</span>
+      <h1>Stories, music, and open commons built to endure.</h1>
+      <p class="lead">
+        A shared home for structured story records, attribution schemas, and audio works
+        published thoughtfully for the public commons.
+      </p>
+    </section>
+
+    <section class="grid" aria-label="Foundation Pillars">
+      <article class="card" id="commons">
+        <h2>Open Commons</h2>
+        <p>
+          Clear attribution and structured records that keep literature, commentary, and
+          community works accessible and durable.
+        </p>
+      </article>
+
+      <article class="card" id="schemas">
+        <h2>Validated Schemas</h2>
+        <p>
+          Consistent metadata definitions for stories, audio recordings, and music so
+          every release is verified before publication.
+        </p>
+      </article>
+
+      <article class="card" id="audio">
+        <h2>Audio &amp; Voice</h2>
+        <p>
+          Carefully prepared spoken and musical works delivered reliably across
+          <code>audio.hodf.space</code> with long-term archival care.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <span>House of David Foundation Inc.</span>
+    <span>hodf.space</span>
+  </footer>
+</body>
+</html>
