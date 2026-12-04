@@ -10,18 +10,25 @@
   />
   <style>
     :root {
-      --bg: #f7f4ee;
-      --surface: #fffdf9;
-      --ink: #1e2421;
-      --muted: #58635d;
-      --accent: #2c4c3b;
-      --accent-soft: #e6ede8;
-      --border: #e3ddd2;
-      --maxw: 960px;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --navy-deep: #0b2244;
+      --navy-mid: #133b73;
+      --blue-primary: #1d5bbf;
+      --blue-bright: #2f74e0;
+      --blue-soft: #e8f1fd;
+      --blue-border: #d5e2f5;
+      --ink: #10213a;
+      --muted: #4b607f;
+      --maxw: 1040px;
     }
 
     * {
       box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -34,12 +41,12 @@
     }
 
     header.site-header {
-      border-bottom: 1px solid var(--border);
-      background: rgba(255, 253, 249, 0.85);
-      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--blue-border);
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
     }
 
     .nav-inner {
@@ -53,26 +60,172 @@
     }
 
     .brand {
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--navy-deep);
       text-decoration: none;
-      font-size: 1.05rem;
+      font-size: 1.08rem;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--blue-primary), var(--navy-deep));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(29, 91, 191, 0.25);
     }
 
     .nav-links {
       display: flex;
-      gap: 1.25rem;
+      align-items: center;
+      gap: 1.5rem;
       font-size: 0.95rem;
+      font-weight: 500;
     }
 
     .nav-links a {
       color: var(--muted);
       text-decoration: none;
+      transition: color 0.15s ease;
     }
 
     .nav-links a:hover {
-      color: var(--accent);
+      color: var(--blue-primary);
+    }
+
+    .nav-pill {
+      background: var(--blue-soft);
+      color: var(--blue-primary) !important;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 600;
+      border: 1px solid var(--blue-border);
+    }
+
+    .nav-pill:hover {
+      background: var(--blue-primary);
+      color: #ffffff !important;
+    }
+
+    .hero-wrap {
+      background: radial-gradient(circle at 85% 20%, #1e56a8 0%, var(--navy-mid) 45%, var(--navy-deep) 100%);
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .hero-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+
+    .hero {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 4.5rem 1.5rem 5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #dbeafe;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1.35rem;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #60a5fa;
+      box-shadow: 0 0 8px #60a5fa;
+    }
+
+    h1 {
+      margin: 0 0 1.2rem;
+      max-width: 18ch;
+      font-size: clamp(2.25rem, 5vw, 3.5rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 750;
+      color: #ffffff;
+    }
+
+    .lead {
+      margin: 0 0 2rem;
+      max-width: 60ch;
+      font-size: 1.14rem;
+      color: #dbeafe;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #ffffff;
+      color: var(--navy-deep);
+      font-weight: 650;
+      font-size: 0.95rem;
+      padding: 0.78rem 1.35rem;
+      border-radius: 10px;
+      text-decoration: none;
+      box-shadow: 0 8px 20px rgba(7, 20, 44, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(7, 20, 44, 0.35);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 0.78rem 1.35rem;
+      border-radius: 10px;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: background 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.18);
     }
 
     main {
@@ -81,57 +234,64 @@
       padding: 3.5rem 1.5rem 4.5rem;
     }
 
-    .hero {
-      padding: 2rem 0 3rem;
-      border-bottom: 1px solid var(--border);
+    .section-head {
+      margin-bottom: 1.75rem;
     }
 
-    .eyebrow {
-      display: inline-block;
+    .section-kicker {
       font-size: 0.82rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 0.3rem 0.7rem;
-      border-radius: 999px;
-      margin-bottom: 1rem;
-    }
-
-    h1 {
-      margin: 0 0 1rem;
-      font-size: clamp(2rem, 4.5vw, 3.1rem);
-      line-height: 1.15;
-      letter-spacing: -0.025em;
       font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--blue-primary);
+      margin: 0 0 0.35rem;
     }
 
-    .lead {
+    .section-title {
       margin: 0;
-      max-width: 62ch;
-      font-size: 1.12rem;
-      color: var(--muted);
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+      color: var(--navy-deep);
     }
 
     .grid {
-      margin-top: 2.5rem;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.35rem;
     }
 
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.5rem;
-      box-shadow: 0 2px 10px rgba(30, 36, 33, 0.03);
+      border: 1px solid var(--blue-border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      box-shadow: 0 4px 18px rgba(16, 33, 58, 0.04);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #9dc0f5;
+      box-shadow: 0 10px 26px rgba(29, 91, 191, 0.09);
+    }
+
+    .icon-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.1rem;
+      border: 1px solid var(--blue-border);
     }
 
     .card h2 {
-      margin: 0 0 0.5rem;
-      font-size: 1.15rem;
+      margin: 0 0 0.55rem;
+      font-size: 1.18rem;
+      color: var(--navy-deep);
       letter-spacing: -0.01em;
     }
 
@@ -141,72 +301,184 @@
       font-size: 0.96rem;
     }
 
+    .card code {
+      background: var(--blue-soft);
+      color: var(--navy-mid);
+      padding: 0.15rem 0.4rem;
+      border-radius: 5px;
+      font-size: 0.88em;
+    }
+
+    .architecture-band {
+      margin-top: 3rem;
+      background: var(--surface);
+      border: 1px solid var(--blue-border);
+      border-radius: 18px;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      box-shadow: 0 4px 18px rgba(16, 33, 58, 0.03);
+    }
+
+    .arch-item {
+      border-left: 3px solid var(--blue-primary);
+      padding-left: 1rem;
+    }
+
+    .arch-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blue-primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .arch-value {
+      font-size: 1.05rem;
+      font-weight: 650;
+      color: var(--navy-deep);
+      margin-bottom: 0.25rem;
+    }
+
+    .arch-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
     footer {
+      background: #ffffff;
+      border-top: 1px solid var(--blue-border);
+    }
+
+    .footer-inner {
       max-width: var(--maxw);
       margin: 0 auto;
-      padding: 2rem 1.5rem 3rem;
-      border-top: 1px solid var(--border);
+      padding: 2rem 1.5rem;
       color: var(--muted);
       font-size: 0.9rem;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
+      align-items: center;
       gap: 1rem;
+    }
+
+    .footer-inner strong {
+      color: var(--navy-deep);
     }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="nav-inner">
-      <a class="brand" href="/">hodf.space</a>
+      <a class="brand" href="/">
+        <span class="brand-mark">H</span>
+        <span>hodf.space</span>
+      </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="#commons">Commons</a>
         <a href="#schemas">Schemas</a>
         <a href="#audio">Audio</a>
+        <a class="nav-pill" href="https://github.com/House-of-David-Foundation-Inc/hodf-commons" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
   </header>
 
-  <main>
+  <div class="hero-wrap">
     <section class="hero">
-      <span class="eyebrow">House of David Foundation Inc.</span>
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span>House of David Foundation Inc.</span>
+      </div>
       <h1>Stories, music, and open commons built to endure.</h1>
       <p class="lead">
-        A shared home for structured story records, attribution schemas, and audio works
-        published thoughtfully for the public commons.
+        A clean, open home for structured story records, verified attribution schemas,
+        and spoken and musical works published for the public commons.
       </p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#pillars">Explore the Commons</a>
+        <a class="btn-secondary" href="https://github.com/House-of-David-Foundation-Inc/hodf-commons" target="_blank" rel="noopener">View hodf-commons</a>
+      </div>
     </section>
+  </div>
+
+  <main id="pillars">
+    <div class="section-head">
+      <p class="section-kicker">Foundation Architecture</p>
+      <h2 class="section-title">Designed for clarity, provenance, and permanence</h2>
+    </div>
 
     <section class="grid" aria-label="Foundation Pillars">
       <article class="card" id="commons">
+        <div class="icon-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
         <h2>Open Commons</h2>
         <p>
-          Clear attribution and structured records that keep literature, commentary, and
-          community works accessible and durable.
+          Clear attribution and structured records under <code>stories/</code> that keep
+          literature, commentary, and community works accessible and durable.
         </p>
       </article>
 
       <article class="card" id="schemas">
+        <div class="icon-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 11 12 14 22 4"></polyline>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </div>
         <h2>Validated Schemas</h2>
         <p>
-          Consistent metadata definitions for stories, audio recordings, and music so
-          every release is verified before publication.
+          Automated JSON Schema verification against <code>audio.schema.json</code> and
+          <code>music.schema.json</code> before any release reaches storage.
         </p>
       </article>
 
       <article class="card" id="audio">
+        <div class="icon-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </div>
         <h2>Audio &amp; Voice</h2>
         <p>
-          Carefully prepared spoken and musical works delivered reliably across
-          <code>audio.hodf.space</code> with long-term archival care.
+          Carefully prepared spoken and musical recordings synced via integrity-checked
+          pipelines to <code>audio.hodf.space</code> for reliable public playback.
         </p>
       </article>
+    </section>
+
+    <section class="architecture-band" aria-label="Commons Infrastructure">
+      <div class="arch-item">
+        <div class="arch-label">Schemas</div>
+        <div class="arch-value">audio &amp; music JSON</div>
+        <div class="arch-desc">Strict metadata validation prior to publication</div>
+      </div>
+      <div class="arch-item">
+        <div class="arch-label">Delivery</div>
+        <div class="arch-value">audio.hodf.space</div>
+        <div class="arch-desc">Content-addressed, immutable edge asset hosting</div>
+      </div>
+      <div class="arch-item">
+        <div class="arch-label">License</div>
+        <div class="arch-value">Apache 2.0 Commons</div>
+        <div class="arch-desc">Open, transparent stewardship for public reuse</div>
+      </div>
     </section>
   </main>
 
   <footer>
-    <span>House of David Foundation Inc.</span>
-    <span>hodf.space</span>
+    <div class="footer-inner">
+      <span><strong>House of David Foundation Inc.</strong> · Open Literature &amp; Audio Commons</span>
+      <span>hodf.space</span>
+    </div>
   </footer>
 </body>
 </html>
