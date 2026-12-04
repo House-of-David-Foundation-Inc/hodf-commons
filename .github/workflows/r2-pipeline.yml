@@ -1,51 +1,103 @@
-import os
+import json
 import sys
-import boto3
-from botocore.exceptions import ClientError, BotoCoreError
+from pathlib import Path
+from jsonschema import Draft202012Validator, FormatChecker, SchemaError
 
 
-def check_bucket(endpoint: str, access_key: str, secret_key: str, bucket_name: str) -> None:
-    client = boto3.client(
-        "s3",
-        endpoint_url=endpoint,
-        aws_access_key_id=access_key,
-        aws_secret_access_key=secret_key,
-        region_name="auto",
+def load_json_file(path: Path) -> object:
+    with path.open("r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def build_validator(schema_path: Path) -> Draft202012Validator:
+    schema = load_json_file(schema_path)
+    if not isinstance(schema, dict):
+        raise SchemaError(f"Schema at '{schema_path}' must be a JSON object.")
+    Draft202012Validator.check_schema(schema)
+    return Draft202012Validator(schema, format_checker=FormatChecker())
+
+
+def select_schema_key(json_path: Path, payload: object, available_schemas: dict[str, Draft202012Validator]) -> str:
+    name = json_path.name.lower()
+    if "music" in name and "music" in available_schemas:
+        return "music"
+    if "audio" in name and "audio" in available_schemas:
+        return "audio"
+
+    if isinstance(payload, dict):
+        kind = str(payload.get("type") or payload.get("kind") or payload.get("category") or "").lower()
+        if "music" in kind and "music" in available_schemas:
+            return "music"
+        if "audio" in kind and "audio" in available_schemas:
+            return "audio"
+        if any(k in payload for k in ("bpm", "key", "tempo", "composer", "arrangement", "tracks")) and "music" in available_schemas:
+            return "music"
+
+    if "audio" in available_schemas:
+        return "audio"
+    return next(iter(available_schemas.keys()))
+
+
+def validate_metadata_tree(source_dir: Path, schemas_dir: Path) -> tuple[bool, list[str]]:
+    errors: list[str] = []
+    schema_files = {
+        "audio": schemas_dir / "audio.schema.json",
+        "music": schemas_dir / "music.schema.json",
+    }
+
+    validators: dict[str, Draft202012Validator] = {}
+    for label, s_path in schema_files.items():
+        if not s_path.exists():
+            errors.append(f"Missing required schema file: '{s_path}'")
+            continue
+        try:
+            validators[label] = build_validator(s_path)
+        except (json.JSONDecodeError, SchemaError, OSError) as exc:
+            errors.append(f"Invalid schema '{s_path}': {exc}")
+
+    if len(validators) != len(schema_files):
+        return False, errors
+
+    if not source_dir.exists():
+        return True, []
+
+    json_files = sorted(
+        p for p in source_dir.rglob("*")
+        if p.is_file() and p.suffix.lower() == ".json"
     )
-    resp = client.list_objects_v2(Bucket=bucket_name, MaxKeys=10)
-    count = resp.get("KeyCount", 0)
-    print(f"Connected to R2 bucket '{bucket_name}' (sample object count: {count}).")
+
+    for json_path in json_files:
+        try:
+            payload = load_json_file(json_path)
+        except (json.JSONDecodeError, OSError) as exc:
+            errors.append(f"{json_path}: JSON parse error -> {exc}")
+            continue
+
+        schema_key = select_schema_key(json_path, payload, validators)
+        validator = validators[schema_key]
+        validation_errors = sorted(validator.iter_errors(payload), key=lambda e: list(e.path))
+
+        for err in validation_errors:
+            field_path = ".".join(str(part) for part in err.path) or "<root>"
+            errors.append(f"{json_path} [{schema_key}.schema.json @ {field_path}]: {err.message}")
+
+    return len(errors) == 0, errors
 
 
 def main() -> int:
-    endpoint = os.environ.get("R2_S3_ENDPOINT", "").strip()
-    staging_key = os.environ.get("R2_STAGING_ACCESS_KEY_ID", "").strip()
-    staging_secret = os.environ.get("R2_STAGING_SECRET_ACCESS_KEY", "").strip()
-    staging_bucket = os.environ.get("R2_STAGING_BUCKET", "hodfstaging").strip()
+    repo_root = Path(__file__).resolve().parents[2]
+    source_dir = repo_root / "stories"
+    schemas_dir = repo_root / "schemas"
 
-    assets_key = os.environ.get("R2_ASSETS_ACCESS_KEY_ID", "").strip()
-    assets_secret = os.environ.get("R2_ASSETS_SECRET_ACCESS_KEY", "").strip()
-    assets_bucket = os.environ.get("R2_ASSETS_BUCKET", "hodfassets").strip()
-
-    required = [
-        ("R2_S3_ENDPOINT", endpoint),
-        ("R2_STAGING_ACCESS_KEY_ID", staging_key),
-        ("R2_STAGING_SECRET_ACCESS_KEY", staging_secret),
-        ("R2_ASSETS_ACCESS_KEY_ID", assets_key),
-        ("R2_ASSETS_SECRET_ACCESS_KEY", assets_secret),
-    ]
-    missing = [name for name, val in required if not val]
-    if missing:
-        print(f"Missing required environment variables: {', '.join(missing)}", file=sys.stderr)
+    ok, errors = validate_metadata_tree(source_dir, schemas_dir)
+    if not ok:
+        print("Schema validation failed. Blocking R2 sync:", file=sys.stderr)
+        for line in errors:
+            print(f"  - {line}", file=sys.stderr)
         return 1
 
-    try:
-        check_bucket(endpoint, staging_key, staging_secret, staging_bucket)
-        check_bucket(endpoint, assets_key, assets_secret, assets_bucket)
-        return 0
-    except (ClientError, BotoCoreError) as exc:
-        print(f"R2 bucket connectivity check failed: {exc}", file=sys.stderr)
-        return 1
+    print("JSON schema validation passed for all metadata files under 'stories/'.")
+    return 0
 
 
 if __name__ == "__main__":
